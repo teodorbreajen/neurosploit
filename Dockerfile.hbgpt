@@ -1,0 +1,29 @@
+FROM kalilinux/kali-rolling
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates curl wget git jq net-tools iproute2 procps socat \
+    python3 python3-pip python3-venv python3-setuptools python3-wheel \
+    nmap gobuster ffuf nuclei nikto sqlmap httpx-toolkit \
+    curl wget sslscan socat gnupg2 \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# HackingBuddyGPT specific dependencies
+RUN pip3 install --no-cache-dir \
+    openai anthropic langchain langchain-core \
+    2>/dev/null || true
+
+WORKDIR /opt/neurosploit
+
+RUN mkdir -p /opt/neurosploit/workspace /opt/neurosploit/reports /opt/neurosploit/logs
+
+COPY scripts/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+EXPOSE 8888 8889 8890
+
+ENTRYPOINT ["/entrypoint.sh"]

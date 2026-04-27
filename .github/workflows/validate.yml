@@ -1,0 +1,45 @@
+# NeuroSploit GitHub Actions - Validate
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Check docker-compose syntax
+        run: docker compose config -q
+      
+      - name: Check shell scripts
+        run: |
+          for f in scripts/*.sh; do
+            bash -n "$f" || exit 1
+          done
+      
+      - name: Check Python syntax
+        run: |
+          python3 -m py_compile scripts/*.py
+
+  validate-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Run Trivy scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan: fs
+          scan-type: fs
+          format: table
+          exit-code: '1'
+      
+      - name: Run Hadolint
+        uses: hadolint/hadolint-action@v3
+        with:
+          dockerfile: Dockerfile.neurosploit

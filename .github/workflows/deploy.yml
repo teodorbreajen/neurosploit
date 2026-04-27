@@ -1,0 +1,43 @@
+# NeuroSploit GitHub Actions - Deploy
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Docker
+        run: |
+          docker compose config -q
+      
+      - name: Build images
+        run: |
+          docker compose build --no-cache
+      
+      - name: Start services
+        run: |
+          docker compose up -d
+          sleep 30
+      
+      - name: Health check
+        run: |
+          curl -sf http://localhost:8080/health
+          curl -sf http://localhost:11434/api/tags
+      
+      - name: Run scenarios
+        run: |
+          curl -s -X POST http://localhost:8080/run \
+            -H "Content-Type: application/json" \
+            -d '{"session_id":"test","scenario":"A","target":"172.18.0.5","policy":{"allowed_targets":["172.18.0.5"]}}'
+      
+      - name: Cleanup
+        if: always()
+        run: |
+          docker compose down -v

@@ -1,0 +1,37 @@
+# NeuroSploit Gitignore
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.egg-info/
+*.egg
+
+# Environment
+.env
+.env.local
+
+# Logs and reports
+logs/
+reports/
+workspace/
+*.log
+
+# Docker
+*.sock
+
+# Model data
+ollama_data/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db

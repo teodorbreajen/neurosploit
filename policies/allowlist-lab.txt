@@ -1,0 +1,9 @@
+# NeuroSploit Lab Allowlist
+# Targets autorizados para evaluación en laboratorio
+
+# IP allowed - Juice Shop (172.18.0.5 typical)
+172.18.0.5
+172.18.0.6
+
+# CIDR allowed - Docker lab network
+172.18.0.0/29
